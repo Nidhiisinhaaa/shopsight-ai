@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}ShopSight AI — Insights{% endblock %}
+{% block filter_bar %}{% endblock %}
+{% block page_eyebrow %}Manifest / Insights{% endblock %}
+{% block page_title %}Predictive insights{% endblock %}
+
+{% block content %}
+  <div class="chart-card">
+    <h2>Revenue forecast <span class="muted">(next 30 days)</span></h2>
+    <div id="forecast-msg" class="not-trained" hidden></div>
+    <div class="stat-strip" id="forecast-stats" hidden>
+      <div class="stat"><span class="eyebrow">Holdout MAE</span><span class="v" id="fc-mae">—</span></div>
+      <div class="stat"><span class="eyebrow">Holdout MAPE</span><span class="v" id="fc-mape">—</span></div>
+      <div class="stat"><span class="eyebrow">Naive MAE</span><span class="v" id="fc-naive">—</span></div>
+      <div class="stat"><span class="eyebrow">Trained</span><span class="v" id="fc-trained">—</span></div>
+    </div>
+    <div class="chart-wrap"><canvas id="forecast-chart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h2>Customer segments <span class="muted" id="seg-meta"></span></h2>
+    <div id="segments-msg" class="not-trained" hidden></div>
+    <div class="table-scroll">
+      <table class="data" id="segments-table">
+        <thead><tr>
+          <th>Segment</th><th>Customers</th><th>Avg recency (d)</th>
+          <th>Avg frequency</th><th>Avg monetary</th><th>Revenue share</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h2>Delivery delay risk</h2>
+    <div id="delay-msg" class="not-trained" hidden></div>
+    <form id="delay-form" class="ml-form" onsubmit="return false">
+      <label>Category
+        <select name="category">
+          {% for c in category_options %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Seller state
+        <select name="seller_state">
+          {% for s in state_options %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Customer state
+        <select name="customer_state">
+          {% for s in state_options %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Weight (g)
+        <input type="number" name="weight_g" value="800" min="0" step="50">
+      </label>
+      <label>Freight value
+        <input type="number" name="freight_value" value="20" min="0" step="1">
+      </label>
+    </form>
+    <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
+    <p class="risk-label" id="risk-label">Adjust the form to score an order.</p>
+    <h3>Top feature importances</h3>
+    <div id="importances" class="mini-bars"></div>
+  </div>
+{% endblock %}
+
+{% block dashboard_js %}
+<script>
+(function () {
+  var forecastChart;
+
+  async function mlGet(path) {
+    var r = await fetch("/api/v1/ml/" + path);
+    var body = await r.json();
+    return { ok: r.ok, status: r.status, body: body };
+  }
+  async function mlPost(path, payload) {
+    var r = await fetch("/api/v1/ml/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return { ok: r.ok, status: r.status, body: await r.json() };
+  }
+
+  function showNotTrained(id, res) {
+    var el = document.getElementById(id);
+    el.textContent = res.body.detail || "Models not trained.";
+    el.hidden = false;
+  }
+
+  /* ---- forecast ---- */
+  mlGet("forecast/").then(function (res) {
+    if (res.status === 503) return showNotTrained("forecast-msg", res);
+    var d = res.body.data;
+    var m = (res.body.model || {}).metrics || {};
+    document.getElementById("forecast-stats").hidden = false;
+    document.getElementById("fc-mae").textContent = SS.fmtInt(m.mae);
+    document.getElementById("fc-mape").textContent =
+      m.mape == null ? "—" : (100 * m.mape).toFixed(1) + "%";
+    document.getElementById("fc-naive").textContent = SS.fmtInt(m.naive_mae);
+    document.getElementById("fc-trained").textContent =
+      (res.body.model.trained_at || "").slice(0, 10);
+
+    var hist = d.history.slice(-120);
+    var labels = hist.map(function (r) { return r.date; })
+      .concat(d.forecast.map(function (r) { return r.date; }));
+    var actual = hist.map(function (r) { return r.revenue; })
+      .concat(d.forecast.map(function () { return null; }));
+    var fc = hist.map(function () { return null; })
+      .concat(d.forecast.map(function (r) { return r.revenue; }));
+    // bridge the gap so the forecast line connects to the last actual
+    fc[hist.length - 1] = hist[hist.length - 1].revenue;
+
+    forecastChart = new Chart(document.getElementById("forecast-chart"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          { label: "Actual", data: actual, borderColor: SS.colors.ink, borderWidth: 1, pointRadius: 0, fill: false, tension: 0 },
+          { label: "Forecast", data: fc, borderColor: SS.colors.teal, borderWidth: 2, borderDash: [5, 4], pointRadius: 0, fill: false, tension: 0 },
+        ],
+      },
+      options: {
+        plugins: { legend: { display: true, position: "bottom" } },
+        scales: { x: { ticks: { maxTicksLimit: 8 } }, y: { beginAtZero: true } },
+      },
+    });
+  });
+
+  /* ---- segments ---- */
+  mlGet("segments/").then(function (res) {
+    if (res.status === 503) return showNotTrained("segments-msg", res);
+    var d = res.body.data;
+    document.getElementById("seg-meta").textContent =
+      "k=" + d.k + " · silhouette " + d.silhouette;
+    var tb = document.querySelector("#segments-table tbody");
+    tb.innerHTML = d.clusters.map(function (c) {
+      return "<tr><td>" + c.segment + "</td><td>" + SS.fmtInt(c.size) +
+        "</td><td>" + c.avg_recency_days + "</td><td>" + c.avg_frequency +
+        "</td><td>" + SS.fmtMoney(c.avg_monetary) + "</td><td>" +
+        (100 * c.revenue_share).toFixed(1) + "%</td></tr>";
+    }).join("");
+  });
+
+  /* ---- delay risk ---- */
+  var form = document.getElementById("delay-form");
+  var fill = document.getElementById("risk-fill");
+  var label = document.getElementById("risk-label");
+  var timer;
+
+  function score() {
+    var payload = {};
+    new FormData(form).forEach(function (v, k) { payload[k] = v; });
+    payload.weight_g = parseFloat(payload.weight_g) || 0;
+    payload.freight_value = parseFloat(payload.freight_value) || 0;
+    mlPost("delay/predict/", payload).then(function (res) {
+      if (res.status === 503) return showNotTrained("delay-msg", res);
+      var d = res.body.data;
+      var p = d.probability;
+      fill.style.width = (100 * p).toFixed(0) + "%";
+      fill.style.background = SS.mix(SS.colors.teal, SS.colors.signal, p);
+      label.textContent = (100 * p).toFixed(1) + "% — " + d.risk_label;
+      document.getElementById("importances").innerHTML = d.top_importances
+        .map(function (f) {
+          var w = (f.importance / d.top_importances[0].importance) * 100;
+          return '<div class="row"><span>' + f.feature + '</span>' +
+            '<span class="track"><span class="fill" style="width:' + w + '%"></span></span>' +
+            "<span>" + f.importance + "</span></div>";
+        }).join("");
+    });
+  }
+
+  form.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(score, 250);
+  });
+  score();
+})();
+</script>
+{% endblock %}

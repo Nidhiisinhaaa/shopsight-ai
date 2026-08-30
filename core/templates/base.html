@@ -19,16 +19,19 @@
         {% url 'dashboard:customers' as u_customers %}
         {% url 'dashboard:sellers' as u_sellers %}
         {% url 'dashboard:reviews' as u_reviews %}
+        {% url 'ml:insights' as u_insights %}
         <a href="{{ u_overview }}" {% if request.path == u_overview %}class="active" aria-current="page"{% endif %}>Overview</a>
         <a href="{{ u_delivery }}" {% if request.path == u_delivery %}class="active" aria-current="page"{% endif %}>Delivery</a>
         <a href="{{ u_customers }}" {% if request.path == u_customers %}class="active" aria-current="page"{% endif %}>Customers</a>
         <a href="{{ u_sellers }}" {% if request.path == u_sellers %}class="active" aria-current="page"{% endif %}>Sellers</a>
         <a href="{{ u_reviews }}" {% if request.path == u_reviews %}class="active" aria-current="page"{% endif %}>Reviews</a>
+        <a href="{{ u_insights }}" {% if request.path == u_insights %}class="active" aria-current="page"{% endif %}>Insights</a>
       </nav>
       <div class="rail-footer">v{{ SHOPSIGHT_VERSION }}</div>
     </aside>
 
     <main class="main">
+      {% block filter_bar %}
       <form id="filter-bar" class="filter-bar" onsubmit="return false" aria-label="Dashboard filters">
         <label>From
           <input type="date" name="start" value="{{ filters.start }}">
@@ -53,6 +56,7 @@
           </select>
         </label>
       </form>
+      {% endblock %}
 
       <div class="page">
         <p class="eyebrow">{% block page_eyebrow %}Manifest{% endblock %}</p>

@@ -416,6 +416,69 @@ table.data tbody tr:hover {
   border-color: var(--dock);
 }
 
+/* ---- ML insights ------------------------------------- */
+
+.ml-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ml-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.ml-form input,
+.ml-form select {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid var(--dock);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.risk-track {
+  height: 28px;
+  border: 1px solid var(--dock);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--mist);
+}
+
+.risk-fill {
+  height: 100%;
+  width: 0;
+  transition: width 180ms ease;
+}
+
+.risk-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.not-trained {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--signal);
+  padding: 10px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .risk-fill {
+    transition: none;
+  }
+}
+
 /* ---- reviews finding ----------------------------------- */
 
 .finding {

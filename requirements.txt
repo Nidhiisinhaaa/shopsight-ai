@@ -8,4 +8,5 @@ tzdata==2026.3  # IANA tz database; required on Windows for TIME_ZONE=America/Sa
 pandas==2.3.3
 numpy==2.2.6
 scikit-learn==1.7.2
+joblib==1.5.3
 Faker==40.37.0
