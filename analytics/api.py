@@ -81,6 +81,14 @@ def delivery_distribution(request):
 
 
 @_filtered_get
+def delivery_states(request):
+    """On-time rate, order count and average delivery days per customer state,
+    worst on-time rate first."""
+    f = resolve_filters(request.query_params)
+    return _envelope(f, services.delivery_state_breakdown(**f))
+
+
+@_filtered_get
 def delivery_accuracy(request):
     """Actual versus estimated delivery, bucketed into early / on-time /
     1-3 days late / 4-7 days late / 8+ days late."""

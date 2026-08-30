@@ -78,6 +78,14 @@ def resolve_filters(query_params):
     return _build(ser.validated_data)
 
 
+def resolve_filters_safe(query_params):
+    """Lenient variant for HTML views: bad params fall back to the default range."""
+    try:
+        return resolve_filters(query_params)
+    except ValidationError:
+        return _build({})
+
+
 def resolve_seller_params(query_params):
     ser = SellerQuerySerializer(data=query_params)
     ser.is_valid(raise_exception=True)

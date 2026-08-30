@@ -25,6 +25,7 @@ SNAPSHOTS = {
     "/api/v1/revenue/states/": lambda f: services.state_breakdown(**f),
     "/api/v1/delivery/kpis/": lambda f: services.delivery_kpis(**f),
     "/api/v1/delivery/distribution/": lambda f: services.delivery_distribution(**f),
+    "/api/v1/delivery/states/": lambda f: services.delivery_state_breakdown(**f),
     "/api/v1/delivery/accuracy/": lambda f: services.estimate_accuracy(**f),
     "/api/v1/delivery/manifest-strip/": lambda f: services.manifest_strip(**f, days=30),
     "/api/v1/customers/rfm-segments/": lambda f: services.rfm_segments(**f),

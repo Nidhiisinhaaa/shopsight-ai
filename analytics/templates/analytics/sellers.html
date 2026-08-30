@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}ShopSight AI — Sellers{% endblock %}
+{% block page_eyebrow %}Manifest / Sellers{% endblock %}
+{% block page_title %}Seller leaderboard{% endblock %}
+
+{% block content %}
+  <div class="chart-card">
+    <div class="table-scroll">
+      <table class="data" id="seller-table">
+        <thead>
+          <tr>
+            <th data-sort="seller_id">Seller</th>
+            <th data-sort="revenue">Revenue</th>
+            <th data-sort="orders">Orders</th>
+            <th data-sort="avg_review_score">Avg review</th>
+            <th data-sort="on_time_rate">On-time</th>
+            <th data-sort="avg_delivery_days">Avg days</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="prev">Prev</button>
+      <span id="page-label">—</span>
+      <button id="next">Next</button>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside id="seller-drawer" aria-hidden="true" aria-label="Seller detail">
+    <button class="close" id="drawer-close">Close</button>
+    <p class="eyebrow" id="drawer-eyebrow">Seller</p>
+    <h2 id="drawer-title">—</h2>
+    <div id="drawer-summary" class="mini-bars"></div>
+    <h3>Monthly revenue</h3>
+    <div id="drawer-monthly" class="mini-bars"></div>
+    <h3>Category mix</h3>
+    <div id="drawer-categories" class="mini-bars"></div>
+  </aside>
+{% endblock %}
+
+{% block dashboard_js %}
+<script>
+(function () {
+  var state = {
+    sort: new URLSearchParams(location.search).get("sort") || "revenue",
+    descending: (new URLSearchParams(location.search).get("descending") || "true") === "true",
+    page: parseInt(new URLSearchParams(location.search).get("page") || "1", 10),
+    page_size: 25,
+    num_pages: 1,
+  };
+
+  function load() {
+    SS.api("sellers/", {
+      sort: state.sort,
+      descending: state.descending,
+      page: state.page,
+      page_size: state.page_size,
+    }).then(function (res) {
+      var d = res.data;
+      state.num_pages = d.num_pages;
+      var tb = document.querySelector("#seller-table tbody");
+      tb.innerHTML = "";
+      d.results.forEach(function (r) {
+        var tr = document.createElement("tr");
+        tr.dataset.id = r.seller_id;
+        tr.innerHTML =
+          "<td>" + r.seller_id.slice(0, 10) + "…</td>" +
+          "<td>" + SS.fmtMoney(r.revenue) + "</td>" +
+          "<td>" + SS.fmtInt(r.orders) + "</td>" +
+          "<td>" + (r.avg_review_score == null ? "—" : r.avg_review_score) + "</td>" +
+          "<td>" + (r.on_time_rate == null ? "—" : SS.fmtPct(r.on_time_rate)) + "</td>" +
+          "<td>" + (r.avg_delivery_days == null ? "—" : r.avg_delivery_days) + "</td>";
+        tr.addEventListener("click", function () { openDrawer(r.seller_id); });
+        tb.appendChild(tr);
+      });
+      document.getElementById("page-label").textContent =
+        "Page " + d.page + " of " + d.num_pages + " · " + SS.fmtInt(d.total) + " sellers";
+      document.getElementById("prev").disabled = d.page <= 1;
+      document.getElementById("next").disabled = d.page >= d.num_pages;
+      document.querySelectorAll("#seller-table th[data-sort]").forEach(function (th) {
+        th.setAttribute(
+          "aria-sort",
+          th.dataset.sort === state.sort
+            ? state.descending ? "descending" : "ascending"
+            : "none"
+        );
+      });
+      SS.setURL({ sort: state.sort, descending: state.descending, page: state.page });
+    });
+  }
+
+  document.querySelectorAll("#seller-table th[data-sort]").forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.dataset.sort;
+      if (state.sort === key) state.descending = !state.descending;
+      else { state.sort = key; state.descending = true; }
+      state.page = 1;
+      load();
+    });
+  });
+  document.getElementById("prev").addEventListener("click", function () {
+    if (state.page > 1) { state.page--; load(); }
+  });
+  document.getElementById("next").addEventListener("click", function () {
+    if (state.page < state.num_pages) { state.page++; load(); }
+  });
+
+  /* ---- drawer ---- */
+  var drawer = document.getElementById("seller-drawer");
+  var backdrop = document.getElementById("drawer-backdrop");
+
+  function closeDrawer() {
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+  document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeDrawer();
+  });
+
+  function bars(container, rows, valueKey, labelKey, fmt) {
+    var max = rows.reduce(function (m, r) { return Math.max(m, r[valueKey]); }, 0) || 1;
+    container.innerHTML = rows
+      .map(function (r) {
+        var w = (r[valueKey] / max) * 100;
+        return (
+          '<div class="row"><span>' + r[labelKey] + '</span>' +
+          '<span class="track"><span class="fill" style="width:' + w + '%"></span></span>' +
+          "<span>" + fmt(r[valueKey]) + "</span></div>"
+        );
+      })
+      .join("");
+  }
+
+  function openDrawer(id) {
+    SS.api("sellers/" + id + "/").then(function (res) {
+      var d = res.data;
+      document.getElementById("drawer-title").textContent = id.slice(0, 16) + "…";
+      document.getElementById("drawer-eyebrow").textContent =
+        "Seller · " + (d.state || "—");
+      var s = d.summary;
+      document.getElementById("drawer-summary").innerHTML =
+        '<div class="row"><span>Revenue</span><span></span><span>' + SS.fmtMoney(s.revenue) + "</span></div>" +
+        '<div class="row"><span>Orders</span><span></span><span>' + SS.fmtInt(s.orders) + "</span></div>" +
+        '<div class="row"><span>Avg review</span><span></span><span>' + (s.avg_review_score == null ? "—" : s.avg_review_score) + "</span></div>" +
+        '<div class="row"><span>On-time</span><span></span><span>' + (s.on_time_rate == null ? "—" : SS.fmtPct(s.on_time_rate)) + "</span></div>" +
+        '<div class="row"><span>Avg days</span><span></span><span>' + (s.avg_delivery_days == null ? "—" : s.avg_delivery_days) + "</span></div>";
+      bars(document.getElementById("drawer-monthly"), d.monthly, "revenue", "month", SS.fmtMoney);
+      bars(document.getElementById("drawer-categories"), d.categories.slice(0, 8), "revenue", "category", SS.fmtMoney);
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+    });
+  }
+
+  SS.onRefresh(function () { state.page = 1; load(); });
+})();
+</script>
+{% endblock %}

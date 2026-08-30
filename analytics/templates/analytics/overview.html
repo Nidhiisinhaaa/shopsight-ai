@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load manifest %}
+
+{% block title %}ShopSight AI — Overview{% endblock %}
+{% block page_eyebrow %}Manifest / Overview{% endblock %}
+{% block page_title %}Marketplace overview{% endblock %}
+
+{% block content %}
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="eyebrow">Revenue</span>
+      <span class="kpi-value" id="kpi-revenue">—</span>
+      <span class="kpi-delta" id="kpi-revenue-delta"></span>
+      <div class="manifest-host">{% manifest_strip manifest_data %}</div>
+    </div>
+    <div class="kpi-card">
+      <span class="eyebrow">Orders</span>
+      <span class="kpi-value" id="kpi-orders">—</span>
+      <span class="kpi-delta" id="kpi-orders-delta"></span>
+      <div class="manifest-host">{% manifest_strip manifest_data %}</div>
+    </div>
+    <div class="kpi-card">
+      <span class="eyebrow">AOV</span>
+      <span class="kpi-value" id="kpi-aov">—</span>
+      <span class="kpi-delta" id="kpi-aov-delta"></span>
+      <div class="manifest-host">{% manifest_strip manifest_data %}</div>
+    </div>
+    <div class="kpi-card">
+      <span class="eyebrow">On-time rate</span>
+      <span class="kpi-value" id="kpi-ontime">—</span>
+      <span class="kpi-delta" id="kpi-ontime-sub"></span>
+      <div class="manifest-host">{% manifest_strip manifest_data %}</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h2>Revenue over time</h2>
+    <div class="chart-wrap"><canvas id="revenue-chart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h2>Revenue by category</h2>
+    <div class="chart-wrap"><canvas id="category-chart"></canvas></div>
+  </div>
+{% endblock %}
+
+{% block dashboard_js %}
+<script>
+(function () {
+  var revenueChart, categoryChart;
+
+  SS.onRefresh(function () {
+    SS.api("kpis/").then(function (res) {
+      var d = res.data;
+      document.getElementById("kpi-revenue").textContent = SS.fmtMoney(d.revenue.value);
+      document.getElementById("kpi-orders").textContent = SS.fmtInt(d.orders.value);
+      document.getElementById("kpi-aov").textContent = SS.fmtMoney(d.aov.value);
+      SS.applyDelta(document.getElementById("kpi-revenue-delta"), d.revenue.delta_pct);
+      SS.applyDelta(document.getElementById("kpi-orders-delta"), d.orders.delta_pct);
+      SS.applyDelta(document.getElementById("kpi-aov-delta"), d.aov.delta_pct);
+    });
+
+    SS.api("delivery/kpis/").then(function (res) {
+      document.getElementById("kpi-ontime").textContent = SS.fmtPct(res.data.on_time_rate);
+      var sub = document.getElementById("kpi-ontime-sub");
+      sub.textContent = res.data.avg_delivery_days + " days avg delivery";
+      sub.className = "kpi-delta";
+    });
+
+    SS.api("delivery/manifest-strip/", { days: 30 }).then(function (res) {
+      document.querySelectorAll(".manifest-host").forEach(function (host) {
+        SS.renderManifestStrip(host, res.data);
+      });
+    });
+
+    SS.api("revenue/timeseries/").then(function (res) {
+      var daily = res.data.daily;
+      var labels = daily.map(function (r) { return r.date; });
+      var cfg = {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "Daily revenue",
+              data: daily.map(function (r) { return r.revenue; }),
+              borderColor: SS.colors.ink,
+              borderWidth: 1,
+              pointRadius: 0,
+              fill: false,
+              tension: 0,
+            },
+            {
+              label: "7-day moving average",
+              data: daily.map(function (r) { return r.revenue_ma7; }),
+              borderColor: SS.colors.teal,
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false,
+              tension: 0,
+            },
+          ],
+        },
+        options: {
+          plugins: { legend: { display: true, position: "bottom" } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 8 } },
+            y: { beginAtZero: true },
+          },
+        },
+      };
+      if (revenueChart) {
+        revenueChart.data = cfg.data;
+        revenueChart.update();
+      } else {
+        revenueChart = new Chart(document.getElementById("revenue-chart"), cfg);
+      }
+    });
+
+    SS.api("revenue/categories/").then(function (res) {
+      var cats = res.data.categories;
+      var cfg = {
+        type: "bar",
+        data: {
+          labels: cats.map(function (r) { return r.category; }),
+          datasets: [
+            {
+              data: cats.map(function (r) { return r.revenue; }),
+              backgroundColor: SS.colors.teal,
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          scales: { x: { beginAtZero: true } },
+        },
+      };
+      if (categoryChart) {
+        categoryChart.data = cfg.data;
+        categoryChart.update();
+      } else {
+        categoryChart = new Chart(document.getElementById("category-chart"), cfg);
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

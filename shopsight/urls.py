@@ -11,5 +11,5 @@ urlpatterns = [
         SpectacularSwaggerView.as_view(url_name="schema"),
         name="docs",
     ),
-    path("", include("core.urls")),
+    path("", include("analytics.urls")),
 ]

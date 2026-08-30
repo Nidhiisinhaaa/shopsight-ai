@@ -94,6 +94,36 @@ def _worst_state(with_est, min_orders=20):
     return worst
 
 
+@cached
+def delivery_state_breakdown(start, end, state=None, category=None, min_orders=1):
+    """On-time rate, order count and average delivery days per customer state,
+    sorted worst on-time rate first."""
+    qs = (
+        _delivered(start, end, state, category)
+        .filter(estimated_delivery_at__isnull=False)
+        .values("customer__state")
+        .annotate(
+            n=Count("pk"),
+            on_time=Count(
+                "pk", filter=Q(delivered_at__lte=F("estimated_delivery_at"))
+            ),
+            avg_dd=Avg(DELIVERY_DAYS),
+        )
+    )
+    rows = [
+        {
+            "state": r["customer__state"] or "??",
+            "orders": r["n"],
+            "on_time_rate": round(r["on_time"] / r["n"], 4),
+            "avg_delivery_days": round(to_days(r["avg_dd"]), 2),
+        }
+        for r in qs
+        if r["n"] >= min_orders
+    ]
+    rows.sort(key=lambda x: x["on_time_rate"])
+    return {"states": rows}
+
+
 def _bucket_counts(qs, field, buckets):
     agg = {}
     keys = []

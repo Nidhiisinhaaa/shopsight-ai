@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}ShopSight AI — Customers{% endblock %}
+{% block page_eyebrow %}Manifest / Customers{% endblock %}
+{% block page_title %}Segmentation &amp; cohorts{% endblock %}
+
+{% block content %}
+  <div class="chart-card">
+    <h2>RFM segments <span class="muted">(rectangles sized by customer count)</span></h2>
+    <div class="rfm-grid" id="rfm-grid"></div>
+  </div>
+
+  <div class="chart-card">
+    <h2>Cohort retention <span class="muted">(share of the acquisition month still ordering)</span></h2>
+    <div class="table-scroll">
+      <table class="cohort-table" id="cohort-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+{% block dashboard_js %}
+<script>
+(function () {
+  var GOOD = { Champions: 1, Loyal: 1 };
+  var BAD = { "At Risk": 1, Hibernating: 1, Lost: 1 };
+
+  SS.onRefresh(function () {
+    SS.api("customers/rfm-segments/").then(function (res) {
+      var segs = res.data.segments;
+      var grid = document.getElementById("rfm-grid");
+      grid.innerHTML = "";
+      var total = segs.reduce(function (a, s) { return a + s.customers; }, 0) || 1;
+      if (!segs.length) {
+        grid.innerHTML = '<p class="muted">No customers in this range.</p>';
+        return;
+      }
+      segs.forEach(function (s) {
+        var span = Math.max(2, Math.round((s.customers / total) * 12));
+        var cell = document.createElement("div");
+        cell.className =
+          "rfm-cell" + (GOOD[s.segment] ? " good" : BAD[s.segment] ? " bad" : "");
+        cell.style.gridColumn = "span " + span;
+        cell.innerHTML =
+          '<div class="name">' + s.segment + "</div>" +
+          '<div class="meta">' + SS.fmtInt(s.customers) + " customers<br>" +
+          (100 * s.revenue_share).toFixed(1) + "% of revenue</div>";
+        grid.appendChild(cell);
+      });
+    });
+
+    SS.api("customers/cohorts/").then(function (res) {
+      var cohorts = res.data.cohorts;
+      var maxOff = res.data.max_offset;
+      var thead = document.querySelector("#cohort-table thead");
+      var tbody = document.querySelector("#cohort-table tbody");
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+      if (!cohorts.length) {
+        tbody.innerHTML = '<tr><td class="muted">No cohorts in this range.</td></tr>';
+        return;
+      }
+      var hr = "<tr><th>Cohort</th><th>Size</th>";
+      for (var o = 0; o <= maxOff; o++) hr += "<th>+" + o + "</th>";
+      thead.innerHTML = hr + "</tr>";
+
+      cohorts.forEach(function (c) {
+        var tr = "<tr><td class='label'>" + c.cohort + "</td><td class='label'>" +
+          SS.fmtInt(c.size) + "</td>";
+        c.retention.forEach(function (r) {
+          var bg = SS.mix(SS.colors.mist, SS.colors.teal, Math.sqrt(r));
+          var fg = r > 0.5 ? SS.colors.paper : SS.colors.ink;
+          tr += "<td style='background:" + bg + ";color:" + fg + "'>" +
+            (100 * r).toFixed(0) + "%</td>";
+        });
+        tr += "</tr>";
+        tbody.insertAdjacentHTML("beforeend", tr);
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -7,9 +7,11 @@ from .customers import cohort_retention, rfm_segments, rfm_table
 from .delivery import (
     delivery_distribution,
     delivery_kpis,
+    delivery_state_breakdown,
     estimate_accuracy,
     manifest_strip,
 )
+from .reference import filter_options
 from .reviews import delay_vs_score, score_distribution, score_trend
 from .revenue import (
     category_breakdown,
@@ -26,8 +28,10 @@ __all__ = [
     "state_breakdown",
     "delivery_kpis",
     "delivery_distribution",
+    "delivery_state_breakdown",
     "estimate_accuracy",
     "manifest_strip",
+    "filter_options",
     "rfm_table",
     "rfm_segments",
     "cohort_retention",

@@ -11,6 +11,7 @@ urlpatterns = [
     path("revenue/states/", api.revenue_states, name="revenue-states"),
     path("delivery/kpis/", api.delivery_kpis, name="delivery-kpis"),
     path("delivery/distribution/", api.delivery_distribution, name="delivery-distribution"),
+    path("delivery/states/", api.delivery_states, name="delivery-states"),
     path("delivery/accuracy/", api.delivery_accuracy, name="delivery-accuracy"),
     path("delivery/manifest-strip/", api.manifest_strip, name="delivery-manifest-strip"),
     path("customers/rfm-segments/", api.rfm_segments, name="customers-rfm-segments"),

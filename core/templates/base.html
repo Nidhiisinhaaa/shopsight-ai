@@ -6,15 +6,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ShopSight AI{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
-  <div class="shell">
-    <main class="content">
-      {% block content %}{% endblock %}
+  <div class="app">
+    <aside class="rail">
+      <div class="rail-brand">ShopSight&nbsp;AI</div>
+      <nav>
+        {% url 'dashboard:overview' as u_overview %}
+        {% url 'dashboard:delivery' as u_delivery %}
+        {% url 'dashboard:customers' as u_customers %}
+        {% url 'dashboard:sellers' as u_sellers %}
+        {% url 'dashboard:reviews' as u_reviews %}
+        <a href="{{ u_overview }}" {% if request.path == u_overview %}class="active" aria-current="page"{% endif %}>Overview</a>
+        <a href="{{ u_delivery }}" {% if request.path == u_delivery %}class="active" aria-current="page"{% endif %}>Delivery</a>
+        <a href="{{ u_customers }}" {% if request.path == u_customers %}class="active" aria-current="page"{% endif %}>Customers</a>
+        <a href="{{ u_sellers }}" {% if request.path == u_sellers %}class="active" aria-current="page"{% endif %}>Sellers</a>
+        <a href="{{ u_reviews }}" {% if request.path == u_reviews %}class="active" aria-current="page"{% endif %}>Reviews</a>
+      </nav>
+      <div class="rail-footer">v{{ SHOPSIGHT_VERSION }}</div>
+    </aside>
+
+    <main class="main">
+      <form id="filter-bar" class="filter-bar" onsubmit="return false" aria-label="Dashboard filters">
+        <label>From
+          <input type="date" name="start" value="{{ filters.start }}">
+        </label>
+        <label>To
+          <input type="date" name="end" value="{{ filters.end }}">
+        </label>
+        <label>State
+          <select name="state">
+            <option value="">All</option>
+            {% for s in state_options %}
+              <option value="{{ s }}" {% if s == filters.state %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Category
+          <select name="category">
+            <option value="">All</option>
+            {% for c in category_options %}
+              <option value="{{ c }}" {% if c == filters.category %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </form>
+
+      <div class="page">
+        <p class="eyebrow">{% block page_eyebrow %}Manifest{% endblock %}</p>
+        <h1 class="page-title">{% block page_title %}ShopSight AI{% endblock %}</h1>
+        {% block content %}{% endblock %}
+      </div>
     </main>
-    <footer class="rail-footer num">ShopSight AI v{{ SHOPSIGHT_VERSION }}</footer>
   </div>
-  {% block scripts %}{% endblock %}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{% static 'js/chart-defaults.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
+  {% block dashboard_js %}{% endblock %}
 </body>
 </html>

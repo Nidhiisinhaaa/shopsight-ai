@@ -113,6 +113,15 @@ class ServiceTests(TestCase):
         self.assertEqual(sum(b["count"] for b in out["buckets"]), out["total"])
         self.assertGreater(out["total"], 0)
 
+    def test_delivery_state_breakdown_sorted_worst_first(self):
+        out = services.delivery_state_breakdown(self.start, self.end)
+        self.assertGreater(len(out["states"]), 0)
+        rates = [s["on_time_rate"] for s in out["states"]]
+        self.assertEqual(rates, sorted(rates))
+        for s in out["states"]:
+            self.assertTrue(0.0 <= s["on_time_rate"] <= 1.0)
+            self.assertGreater(s["orders"], 0)
+
     def test_manifest_strip_shape(self):
         out = services.manifest_strip(self.start, self.end, days=30)
         self.assertEqual(len(out["days"]), 30)
@@ -209,6 +218,7 @@ class ServiceTests(TestCase):
             "state_breakdown": services.state_breakdown(s, e),
             "delivery_kpis": services.delivery_kpis(s, e),
             "delivery_distribution": services.delivery_distribution(s, e),
+            "delivery_state_breakdown": services.delivery_state_breakdown(s, e),
             "estimate_accuracy": services.estimate_accuracy(s, e),
             "manifest_strip": services.manifest_strip(s, e),
             "rfm_table": services.rfm_table(s, e),
@@ -230,6 +240,7 @@ class ServiceTests(TestCase):
         self.assertEqual(results["state_breakdown"]["states"], [])
         self.assertEqual(results["delivery_kpis"]["on_time_rate"], 0.0)
         self.assertEqual(results["delivery_distribution"]["total"], 0)
+        self.assertEqual(results["delivery_state_breakdown"]["states"], [])
         self.assertEqual(results["estimate_accuracy"]["total"], 0)
         self.assertEqual(results["rfm_table"]["customers"], [])
         self.assertEqual(results["rfm_segments"]["segments"], [])
