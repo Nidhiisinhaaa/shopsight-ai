@@ -3,6 +3,7 @@ Django>=5.2,<5.3
 djangorestframework==3.18.0
 django-filter==26.1
 python-decouple==3.8
+tzdata==2026.3  # IANA tz database; required on Windows for TIME_ZONE=America/Sao_Paulo
 pandas==2.3.3
 numpy==2.2.6
 scikit-learn==1.7.2
