@@ -23,6 +23,13 @@ db.sqlite3-journal
 olist_*_dataset.csv
 product_category_name_translation.csv
 
+# Tests / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
 # OS / editors
 .DS_Store
 .idea/

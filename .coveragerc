@@ -1,0 +1,17 @@
+[run]
+branch = False
+omit =
+    */tests/*
+    */migrations/*
+    */management/commands/__init__.py
+    */management/__init__.py
+    */apps.py
+    ml/admin.py
+    conft.py
+    conftest.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    raise NotImplementedError
+    if __name__ == .__main__.:

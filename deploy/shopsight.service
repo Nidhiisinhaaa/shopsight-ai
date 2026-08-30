@@ -1,0 +1,28 @@
+# /etc/systemd/system/shopsight.service
+# Placeholders: replace /opt/shopsight and the user/group.
+#
+#   sudo cp deploy/shopsight.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now shopsight
+
+[Unit]
+Description=ShopSight AI (gunicorn)
+After=network.target
+
+[Service]
+Type=notify
+User=shopsight
+Group=shopsight
+RuntimeDirectory=shopsight
+WorkingDirectory=/opt/shopsight
+EnvironmentFile=/opt/shopsight/.env
+Environment=DJANGO_SETTINGS_MODULE=shopsight.settings.prod
+ExecStartPre=/opt/shopsight/.venv/bin/python manage.py migrate --noinput
+ExecStartPre=/opt/shopsight/.venv/bin/python manage.py collectstatic --noinput
+ExecStart=/opt/shopsight/.venv/bin/gunicorn -c deploy/gunicorn.conf.py shopsight.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

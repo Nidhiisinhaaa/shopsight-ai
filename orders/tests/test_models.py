@@ -136,7 +136,12 @@ class OrderManagerTests(TestCase):
         )
 
     def test_delivered_excludes_shipped_and_null_delivered_at(self):
-        ids = set(Order.objects.delivered().values_list("order_id", flat=True))
+        # scoped to this class's customer so a shared/seeded DB can't leak in
+        ids = set(
+            Order.objects.delivered()
+            .filter(customer_id="cust1")
+            .values_list("order_id", flat=True)
+        )
         self.assertEqual(ids, {"d1"})
 
     def test_in_period_filters_by_purchase_date(self):

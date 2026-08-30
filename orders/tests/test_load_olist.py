@@ -21,6 +21,10 @@ def write_csv(path, header, rows):
 
 class LoadOlistTests(TestCase):
     def setUp(self):
+        # These tests assert absolute row counts, so start from an empty slate
+        # regardless of any session-scoped seed.
+        for model in (Review, Payment, OrderItem, Order, Customer, Product, Seller):
+            model.objects.all().delete()
         self.dir = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
         self._build_fixtures()
