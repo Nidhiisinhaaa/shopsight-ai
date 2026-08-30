@@ -9,24 +9,66 @@
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 </head>
 <body>
-  <div class="auth-wrap">
-    <form class="auth-card" method="post" action="{% url 'login' %}">
-      {% csrf_token %}
-      <p class="eyebrow">ShopSight AI</p>
-      <h1 class="page-title">Sign in</h1>
-      {% if form.errors %}
-        <p class="auth-error">Wrong username or password.</p>
-      {% endif %}
-      <label>Username
-        <input type="text" name="username" autocomplete="username" autofocus required>
-      </label>
-      <label>Password
-        <input type="password" name="password" autocomplete="current-password" required>
-      </label>
-      <button type="submit">Sign in</button>
-      <input type="hidden" name="next" value="{{ next }}">
-      <p class="auth-hint">Internal analytics tool. Ask an admin for access.</p>
-    </form>
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <p class="eyebrow">ShopSight AI · Analytics</p>
+      <h1>E-commerce data, read like a manifest.</h1>
+      <p class="lede">
+        Revenue trends, delivery performance, customer segments, seller
+        leaderboards and review sentiment &mdash; plus a revenue forecast,
+        KMeans segments and a delivery-delay risk model. One SQLite database,
+        no services to stand up.
+      </p>
+
+      <div class="auth-spec">
+        <div><span>Orders modelled</span><span>25,000</span></div>
+        <div><span>On-time delivery</span><span>77.1%</span></div>
+        <div><span>Late order &rarr; review</span><span>4.6&#9733; &rarr; 1.7&#9733;</span></div>
+        <div><span>API endpoints</span><span>/api/v1/ · 17</span></div>
+      </div>
+
+      <div class="auth-motif">
+        <svg viewBox="0 0 250 150" role="img" aria-label="Freight manifest illustration">
+          <rect x="1" y="1" width="248" height="148" fill="var(--paper)" stroke="var(--dock)"/>
+          <rect x="1" y="1" width="4" height="148" fill="var(--teal)"/>
+          <text x="16" y="22" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">MANIFEST</text>
+          <text x="236" y="22" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">SP &#8594; RJ</text>
+          <line x1="14" y1="31" x2="238" y2="31" stroke="var(--dock)"/>
+          <g transform="translate(14,40)">
+            <rect x="0" y="30" width="3" height="22" fill="var(--dock)"/><rect x="5" y="32" width="3" height="20" fill="var(--dock)"/><rect x="10" y="25" width="3" height="27" fill="var(--dock)"/><rect x="15" y="23" width="3" height="29" fill="var(--dock)"/><rect x="20" y="12" width="3" height="40" fill="var(--dock)"/><rect x="25" y="12" width="3" height="40" fill="var(--dock)"/><rect x="30" y="10" width="3" height="42" fill="var(--dock)"/><rect x="35" y="11" width="3" height="41" fill="var(--ink)" opacity=".45"/><rect x="40" y="24" width="3" height="28" fill="var(--dock)"/><rect x="45" y="33" width="3" height="19" fill="var(--dock)"/><rect x="50" y="35" width="3" height="17" fill="var(--dock)"/><rect x="55" y="37" width="3" height="15" fill="var(--dock)"/><rect x="60" y="43" width="3" height="9" fill="var(--dock)"/><rect x="65" y="45" width="3" height="7" fill="var(--dock)"/><rect x="70" y="46" width="3" height="6" fill="var(--dock)"/><rect x="75" y="46" width="3" height="6" fill="var(--dock)"/><rect x="80" y="45" width="3" height="7" fill="var(--dock)"/><rect x="85" y="42" width="3" height="10" fill="var(--dock)"/><rect x="90" y="36" width="3" height="16" fill="var(--ink)" opacity=".45"/><rect x="95" y="37" width="3" height="15" fill="var(--dock)"/><rect x="100" y="25" width="3" height="27" fill="var(--dock)"/><rect x="105" y="21" width="3" height="31" fill="var(--dock)"/><rect x="110" y="22" width="3" height="30" fill="var(--dock)"/><rect x="115" y="23" width="3" height="29" fill="var(--dock)"/><rect x="120" y="7" width="3" height="45" fill="var(--dock)"/><rect x="125" y="19" width="3" height="33" fill="var(--dock)"/><rect x="130" y="24" width="3" height="28" fill="var(--dock)"/><rect x="135" y="27" width="3" height="25" fill="var(--dock)"/><rect x="140" y="21" width="3" height="31" fill="var(--dock)"/><rect x="145" y="25" width="3" height="27" fill="var(--ink)" opacity=".45"/><rect x="150" y="33" width="3" height="19" fill="var(--dock)"/><rect x="155" y="38" width="3" height="14" fill="var(--dock)"/><rect x="160" y="43" width="3" height="9" fill="var(--dock)"/><rect x="165" y="45" width="3" height="7" fill="var(--dock)"/><rect x="170" y="46" width="3" height="6" fill="var(--dock)"/><rect x="175" y="46" width="3" height="6" fill="var(--dock)"/><rect x="180" y="43" width="3" height="9" fill="var(--dock)"/><rect x="185" y="40" width="3" height="12" fill="var(--dock)"/><rect x="190" y="33" width="3" height="19" fill="var(--dock)"/><rect x="195" y="30" width="3" height="22" fill="var(--dock)"/><rect x="200" y="20" width="3" height="32" fill="var(--ink)" opacity=".45"/><rect x="205" y="28" width="3" height="24" fill="var(--dock)"/><rect x="210" y="23" width="3" height="29" fill="var(--dock)"/><rect x="215" y="20" width="3" height="32" fill="var(--dock)"/>
+          </g>
+          <line x1="14" y1="102" x2="238" y2="102" stroke="var(--dock)"/>
+          <g transform="translate(16,110) scale(2.55,1)">
+            <rect x="0" y="0" width="1" height="26" fill="var(--ink)"/><rect x="2" y="0" width="2" height="26" fill="var(--ink)"/><rect x="5" y="0" width="1" height="26" fill="var(--ink)"/><rect x="8" y="0" width="2" height="26" fill="var(--ink)"/><rect x="11" y="0" width="2" height="26" fill="var(--ink)"/><rect x="15" y="0" width="1" height="26" fill="var(--ink)"/><rect x="17" y="0" width="2" height="26" fill="var(--ink)"/><rect x="20" y="0" width="1" height="26" fill="var(--ink)"/><rect x="22" y="0" width="1" height="26" fill="var(--ink)"/><rect x="26" y="0" width="1" height="26" fill="var(--ink)"/><rect x="28" y="0" width="3" height="26" fill="var(--ink)"/><rect x="32" y="0" width="1" height="26" fill="var(--ink)"/><rect x="34" y="0" width="1" height="26" fill="var(--ink)"/><rect x="36" y="0" width="2" height="26" fill="var(--ink)"/><rect x="39" y="0" width="1" height="26" fill="var(--ink)"/><rect x="43" y="0" width="1" height="26" fill="var(--ink)"/><rect x="45" y="0" width="2" height="26" fill="var(--ink)"/><rect x="49" y="0" width="2" height="26" fill="var(--ink)"/><rect x="53" y="0" width="1" height="26" fill="var(--ink)"/><rect x="55" y="0" width="2" height="26" fill="var(--ink)"/><rect x="58" y="0" width="2" height="26" fill="var(--ink)"/><rect x="62" y="0" width="1" height="26" fill="var(--ink)"/><rect x="65" y="0" width="1" height="26" fill="var(--ink)"/><rect x="67" y="0" width="3" height="26" fill="var(--ink)"/><rect x="71" y="0" width="2" height="26" fill="var(--ink)"/><rect x="74" y="0" width="1" height="26" fill="var(--ink)"/><rect x="76" y="0" width="1" height="26" fill="var(--ink)"/><rect x="78" y="0" width="1" height="26" fill="var(--ink)"/><rect x="80" y="0" width="2" height="26" fill="var(--ink)"/><rect x="83" y="0" width="1" height="26" fill="var(--ink)"/>
+          </g>
+          <text x="16" y="145" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--ink)" opacity=".6">SHOPSIGHT-AI</text>
+          <text x="236" y="145" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--ink)" opacity=".6">SEED 42</text>
+        </svg>
+      </div>
+
+      <footer>ShopSight AI v{{ SHOPSIGHT_VERSION }} &nbsp;·&nbsp; Django + DRF + scikit-learn + SQLite</footer>
+    </section>
+
+    <section class="auth-panel">
+      <form class="auth-card" method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <p class="eyebrow">Sign in</p>
+        <h1 class="page-title">Welcome back</h1>
+        {% if form.errors %}
+          <p class="auth-error">That username and password don&rsquo;t match. Try again.</p>
+        {% endif %}
+        <label>Username
+          <input type="text" name="username" autocomplete="username" autofocus required>
+        </label>
+        <label>Password
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Sign in</button>
+        <input type="hidden" name="next" value="{{ next }}">
+        <p class="auth-demo">Demo access &mdash; user <b>demo</b> &nbsp; password <b>demo1234</b></p>
+        <p class="auth-hint">Internal analytics tool. No sign-up &mdash; ask an admin for access.</p>
+      </form>
+    </section>
   </div>
 </body>
 </html>
