@@ -1,0 +1,20 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ShopSight AI{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="shell">
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="rail-footer num">ShopSight AI v{{ SHOPSIGHT_VERSION }}</footer>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

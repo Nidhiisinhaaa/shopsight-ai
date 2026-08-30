@@ -1,0 +1,70 @@
+/* Freight Manifest design system — single source of truth for colour + type.
+   See CLAUDE.md > DESIGN SYSTEM. Do not introduce colours outside this file. */
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500&display=swap");
+
+:root {
+  /* Palette */
+  --mist: #f2f4f3;   /* page canvas */
+  --ink: #16232b;    /* primary text, chart axes, table rules */
+  --teal: #0e7c7b;   /* primary accent, on-time / positive states */
+  --signal: #ff6b2c; /* alerts, delayed shipments, negative deltas */
+  --dock: #c9d2d0;   /* borders, hairlines, disabled states */
+  --paper: #ffffff;  /* card surfaces */
+
+  /* Type */
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Geometry */
+  --radius: 2px;
+  --hairline: 1px solid var(--dock);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num,
+td.num,
+.kpi-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: var(--teal);
+}
+
+.card {
+  background: var(--paper);
+  border: var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
