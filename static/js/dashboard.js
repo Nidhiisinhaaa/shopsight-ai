@@ -47,6 +47,7 @@
     }
   };
   SS.refresh = function () {
+    SS.wireDownloads();
     SS._refreshers.forEach(function (fn) {
       try {
         fn();
@@ -54,6 +55,26 @@
         console.error("[ShopSight] refresh failed", e);
       }
     });
+  };
+
+  /* Keep every "Download CSV" / "Export report" link pointed at the current
+     filter state. [data-endpoint] -> /api/v1/<endpoint>/?...&format=csv */
+  SS.wireDownloads = function () {
+    document.querySelectorAll("[data-endpoint]").forEach(function (a) {
+      a.href = "/api/v1/" + a.dataset.endpoint + "?" + SS.qs({ format: "csv" });
+    });
+    document.querySelectorAll("[data-report]").forEach(function (a) {
+      var q = SS.qs();
+      a.href = "/reports/overview.pdf" + (q ? "?" + q : "");
+    });
+  };
+
+  /* state: 'loading' | 'ready' | 'empty' — flat --dock skeleton, no spinner. */
+  SS.setChartState = function (el, state) {
+    if (!el) return;
+    el.classList.toggle("loading", state === "loading");
+    var empty = el.querySelector(".chart-empty");
+    if (empty) empty.hidden = state !== "empty";
   };
 
   SS.setURL = function (params) {
@@ -186,9 +207,14 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initFilterBar);
-  } else {
+  function init() {
     initFilterBar();
+    SS.wireDownloads();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 })();

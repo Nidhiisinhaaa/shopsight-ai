@@ -6,6 +6,8 @@
 {% block page_title %}Marketplace overview{% endblock %}
 
 {% block content %}
+  <p><a class="report-btn" data-report href="/reports/overview.pdf" download>Export report (PDF)</a></p>
+
   <div class="kpi-grid">
     <div class="kpi-card">
       <span class="eyebrow">Revenue</span>
@@ -34,13 +36,25 @@
   </div>
 
   <div class="chart-card">
-    <h2>Revenue over time</h2>
-    <div class="chart-wrap"><canvas id="revenue-chart"></canvas></div>
+    <div class="card-head">
+      <h2>Revenue over time</h2>
+      <a class="dl-csv" data-endpoint="revenue/timeseries/" download>Download CSV</a>
+    </div>
+    <div class="chart-wrap loading" id="revenue-wrap">
+      <canvas id="revenue-chart"></canvas>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
+    </div>
   </div>
 
   <div class="chart-card">
-    <h2>Revenue by category</h2>
-    <div class="chart-wrap"><canvas id="category-chart"></canvas></div>
+    <div class="card-head">
+      <h2>Revenue by category</h2>
+      <a class="dl-csv" data-endpoint="revenue/categories/" download>Download CSV</a>
+    </div>
+    <div class="chart-wrap loading" id="category-wrap">
+      <canvas id="category-chart"></canvas>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
+    </div>
   </div>
 {% endblock %}
 
@@ -75,6 +89,12 @@
 
     SS.api("revenue/timeseries/").then(function (res) {
       var daily = res.data.daily;
+      var wrap = document.getElementById("revenue-wrap");
+      if (!daily.length || daily.every(function (r) { return !r.revenue; })) {
+        SS.setChartState(wrap, "empty");
+        return;
+      }
+      SS.setChartState(wrap, "ready");
       var labels = daily.map(function (r) { return r.date; });
       var cfg = {
         type: "line",
@@ -119,6 +139,12 @@
 
     SS.api("revenue/categories/").then(function (res) {
       var cats = res.data.categories;
+      var wrap = document.getElementById("category-wrap");
+      if (!cats.length) {
+        SS.setChartState(wrap, "empty");
+        return;
+      }
+      SS.setChartState(wrap, "ready");
       var cfg = {
         type: "bar",
         data: {

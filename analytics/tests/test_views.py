@@ -1,5 +1,6 @@
 from io import StringIO
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -19,6 +20,16 @@ class DashboardViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_demo", "--orders", "300", "--seed", "42", stdout=StringIO())
+        cls.user = get_user_model().objects.create_user("tester", password="x")
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def test_pages_redirect_to_login_when_anonymous(self):
+        self.client.logout()
+        r = self.client.get(reverse("dashboard:overview"))
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("/accounts/login/", r["Location"])
 
     def test_every_page_renders_the_shell(self):
         for name in PAGES:

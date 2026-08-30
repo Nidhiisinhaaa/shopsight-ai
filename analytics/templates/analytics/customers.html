@@ -6,17 +6,29 @@
 
 {% block content %}
   <div class="chart-card">
-    <h2>RFM segments <span class="muted">(rectangles sized by customer count)</span></h2>
-    <div class="rfm-grid" id="rfm-grid"></div>
+    <div class="card-head">
+      <h2>RFM segments <span class="muted">(rectangles sized by customer count)</span></h2>
+      <a class="dl-csv" data-endpoint="customers/rfm-segments/" download>Download CSV</a>
+    </div>
+    <div class="viz loading" id="rfm-wrap">
+      <div class="rfm-grid" id="rfm-grid"></div>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
+    </div>
   </div>
 
   <div class="chart-card">
-    <h2>Cohort retention <span class="muted">(share of the acquisition month still ordering)</span></h2>
-    <div class="table-scroll">
-      <table class="cohort-table" id="cohort-table">
-        <thead></thead>
-        <tbody></tbody>
-      </table>
+    <div class="card-head">
+      <h2>Cohort retention <span class="muted">(share of the acquisition month still ordering)</span></h2>
+      <a class="dl-csv" data-endpoint="customers/cohorts/" download>Download CSV</a>
+    </div>
+    <div class="viz loading" id="cohort-wrap">
+      <div class="table-scroll">
+        <table class="cohort-table" id="cohort-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
     </div>
   </div>
 {% endblock %}
@@ -34,9 +46,10 @@
       grid.innerHTML = "";
       var total = segs.reduce(function (a, s) { return a + s.customers; }, 0) || 1;
       if (!segs.length) {
-        grid.innerHTML = '<p class="muted">No customers in this range.</p>';
+        SS.setChartState(document.getElementById("rfm-wrap"), "empty");
         return;
       }
+      SS.setChartState(document.getElementById("rfm-wrap"), "ready");
       segs.forEach(function (s) {
         var span = Math.max(2, Math.round((s.customers / total) * 12));
         var cell = document.createElement("div");
@@ -59,9 +72,10 @@
       thead.innerHTML = "";
       tbody.innerHTML = "";
       if (!cohorts.length) {
-        tbody.innerHTML = '<tr><td class="muted">No cohorts in this range.</td></tr>';
+        SS.setChartState(document.getElementById("cohort-wrap"), "empty");
         return;
       }
+      SS.setChartState(document.getElementById("cohort-wrap"), "ready");
       var hr = "<tr><th>Cohort</th><th>Size</th>";
       for (var o = 0; o <= maxOff; o++) hr += "<th>+" + o + "</th>";
       thead.innerHTML = hr + "</tr>";

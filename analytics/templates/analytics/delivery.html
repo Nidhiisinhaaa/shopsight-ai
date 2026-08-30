@@ -13,19 +13,34 @@
   </div>
 
   <div class="chart-card">
-    <h2>Delivery time distribution <span class="muted">(days)</span></h2>
-    <div class="chart-wrap"><canvas id="hist-chart"></canvas></div>
+    <div class="card-head">
+      <h2>Delivery time distribution <span class="muted">(days)</span></h2>
+      <a class="dl-csv" data-endpoint="delivery/distribution/" download>Download CSV</a>
+    </div>
+    <div class="chart-wrap loading" id="hist-wrap">
+      <canvas id="hist-chart"></canvas>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
+    </div>
     <p class="muted">Bars beyond the average delivery time are shown in the alert colour.</p>
   </div>
 
   <div class="chart-card">
-    <h2>Estimate accuracy</h2>
-    <div class="stacked-bar" id="accuracy-bar" aria-label="Delivery vs estimate"></div>
-    <div class="stacked-legend" id="accuracy-legend"></div>
+    <div class="card-head">
+      <h2>Estimate accuracy</h2>
+      <a class="dl-csv" data-endpoint="delivery/accuracy/" download>Download CSV</a>
+    </div>
+    <div class="viz loading" id="accuracy-wrap">
+      <div class="stacked-bar" id="accuracy-bar" aria-label="Delivery vs estimate"></div>
+      <div class="stacked-legend" id="accuracy-legend"></div>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
+    </div>
   </div>
 
   <div class="chart-card">
-    <h2>By state <span class="muted">(worst on-time rate first)</span></h2>
+    <div class="card-head">
+      <h2>By state <span class="muted">(worst on-time rate first)</span></h2>
+      <a class="dl-csv" data-endpoint="delivery/states/" download>Download CSV</a>
+    </div>
     <div class="table-scroll">
       <table class="data" id="state-table">
         <thead><tr><th>State</th><th>Orders</th><th>On-time rate</th><th>Avg days</th></tr></thead>
@@ -55,6 +70,9 @@
     function drawHist(avgDays) {
       SS.api("delivery/distribution/").then(function (res) {
         var b = res.data.buckets;
+        var wrap = document.getElementById("hist-wrap");
+        if (!res.data.total) { SS.setChartState(wrap, "empty"); return; }
+        SS.setChartState(wrap, "ready");
         var colors = b.map(function (x) {
           var lo = parseInt(x.bucket, 10);
           return lo >= Math.floor(avgDays) ? SS.colors.signal : SS.colors.teal;
@@ -74,6 +92,9 @@
 
     SS.api("delivery/accuracy/").then(function (res) {
       var b = res.data.buckets;
+      var accWrap = document.getElementById("accuracy-wrap");
+      if (!res.data.total) { SS.setChartState(accWrap, "empty"); return; }
+      SS.setChartState(accWrap, "ready");
       var total = b.reduce(function (a, x) { return a + x.count; }, 0) || 1;
       var bar = document.getElementById("accuracy-bar");
       var legend = document.getElementById("accuracy-legend");

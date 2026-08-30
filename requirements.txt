@@ -9,4 +9,6 @@ pandas==2.3.3
 numpy==2.2.6
 scikit-learn==1.7.2
 joblib==1.5.3
+matplotlib==3.10.9   # server-side chart images for the PDF report (Phase 7)
+reportlab==5.0.1     # PDF report generation (Phase 7)
 Faker==40.37.0

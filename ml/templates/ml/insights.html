@@ -7,7 +7,10 @@
 
 {% block content %}
   <div class="chart-card">
-    <h2>Revenue forecast <span class="muted">(next 30 days)</span></h2>
+    <div class="card-head">
+      <h2>Revenue forecast <span class="muted">(next 30 days)</span></h2>
+      <a class="dl-csv" data-endpoint="ml/forecast/" download>Download CSV</a>
+    </div>
     <div id="forecast-msg" class="not-trained" hidden></div>
     <div class="stat-strip" id="forecast-stats" hidden>
       <div class="stat"><span class="eyebrow">Holdout MAE</span><span class="v" id="fc-mae">—</span></div>
@@ -19,7 +22,10 @@
   </div>
 
   <div class="chart-card">
-    <h2>Customer segments <span class="muted" id="seg-meta"></span></h2>
+    <div class="card-head">
+      <h2>Customer segments <span class="muted" id="seg-meta"></span></h2>
+      <a class="dl-csv" data-endpoint="ml/segments/" download>Download CSV</a>
+    </div>
     <div id="segments-msg" class="not-trained" hidden></div>
     <div class="table-scroll">
       <table class="data" id="segments-table">

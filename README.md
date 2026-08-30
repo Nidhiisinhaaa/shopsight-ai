@@ -15,9 +15,18 @@ python -m venv .venv
 pip install -r requirements.txt
 cp .env.example .env
 python manage.py migrate
-python manage.py seed_demo        # synthetic demo data (Phase 2)
+python manage.py seed_demo            # synthetic demo data
+python manage.py train_models         # ML artifacts for the /insights/ page
+python manage.py create_demo_user     # login: demo / demo1234
 python manage.py runserver
 ```
+
+The dashboard requires a login. `create_demo_user` prints the credentials
+(`demo` / `demo1234`); it is an internal tool with no sign-up flow. For admin
+access run `python manage.py createsuperuser`.
+
+Every chart has a **Download CSV** control (`/api/v1/<endpoint>/?format=csv`),
+and the Overview page has an **Export report (PDF)** button.
 
 ## Dataset
 

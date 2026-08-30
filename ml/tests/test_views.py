@@ -1,5 +1,6 @@
 from io import StringIO
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -9,6 +10,10 @@ class InsightsViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_demo", "--orders", "300", "--seed", "42", stdout=StringIO())
+        cls.user = get_user_model().objects.create_user("tester", password="x")
+
+    def setUp(self):
+        self.client.force_login(self.user)
 
     def test_page_renders_without_trained_models(self):
         r = self.client.get(reverse("ml:insights"))

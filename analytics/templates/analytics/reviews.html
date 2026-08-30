@@ -6,13 +6,26 @@
 
 {% block content %}
   <div class="chart-card">
+    <div class="card-head">
+      <h2>Delay vs review score</h2>
+      <a class="dl-csv" data-endpoint="reviews/delay-impact/" download>Download CSV</a>
+    </div>
     <p class="finding" id="finding">—</p>
-    <div class="chart-wrap"><canvas id="delay-chart"></canvas></div>
+    <div class="chart-wrap loading" id="delay-wrap">
+      <canvas id="delay-chart"></canvas>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
+    </div>
   </div>
 
   <div class="chart-card">
-    <h2>Score distribution</h2>
-    <div class="chart-wrap short"><canvas id="score-chart"></canvas></div>
+    <div class="card-head">
+      <h2>Score distribution</h2>
+      <a class="dl-csv" data-endpoint="reviews/distribution/" download>Download CSV</a>
+    </div>
+    <div class="chart-wrap short loading" id="score-wrap">
+      <canvas id="score-chart"></canvas>
+      <p class="chart-empty" hidden>No orders in this range. Widen the date filter.</p>
+    </div>
   </div>
 {% endblock %}
 
@@ -25,6 +38,9 @@
     SS.api("reviews/delay-impact/").then(function (res) {
       var d = res.data;
       document.getElementById("finding").textContent = d.finding;
+      var dw = document.getElementById("delay-wrap");
+      if (!d.sample_size) { SS.setChartState(dw, "empty"); return; }
+      SS.setChartState(dw, "ready");
       var late = d.buckets.map(function (b) { return b.bucket.indexOf("late") !== -1; });
       var colors = late.map(function (x) { return x ? SS.colors.signal : SS.colors.teal; });
       var cfg = {
@@ -64,6 +80,9 @@
 
     SS.api("reviews/distribution/").then(function (res) {
       var s = res.data.scores;
+      var sw = document.getElementById("score-wrap");
+      if (!res.data.total) { SS.setChartState(sw, "empty"); return; }
+      SS.setChartState(sw, "ready");
       var cfg = {
         type: "bar",
         data: {

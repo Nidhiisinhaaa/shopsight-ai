@@ -6,6 +6,10 @@
 
 {% block content %}
   <div class="chart-card">
+    <div class="card-head">
+      <h2>Sellers</h2>
+      <a class="dl-csv" data-endpoint="sellers/" download>Download CSV</a>
+    </div>
     <div class="table-scroll">
       <table class="data" id="seller-table">
         <thead>
@@ -76,6 +80,15 @@
         tr.addEventListener("click", function () { openDrawer(r.seller_id); });
         tb.appendChild(tr);
       });
+      document.querySelector(".dl-csv").href =
+        "/api/v1/sellers/?" +
+        SS.qs({
+          sort: state.sort,
+          descending: state.descending,
+          page: state.page,
+          page_size: state.page_size,
+          format: "csv",
+        });
       document.getElementById("page-label").textContent =
         "Page " + d.page + " of " + d.num_pages + " · " + SS.fmtInt(d.total) + " sellers";
       document.getElementById("prev").disabled = d.page <= 1;

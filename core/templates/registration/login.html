@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopSight AI — Sign in</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+  <div class="auth-wrap">
+    <form class="auth-card" method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <p class="eyebrow">ShopSight AI</p>
+      <h1 class="page-title">Sign in</h1>
+      {% if form.errors %}
+        <p class="auth-error">Wrong username or password.</p>
+      {% endif %}
+      <label>Username
+        <input type="text" name="username" autocomplete="username" autofocus required>
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">Sign in</button>
+      <input type="hidden" name="next" value="{{ next }}">
+      <p class="auth-hint">Internal analytics tool. Ask an admin for access.</p>
+    </form>
+  </div>
+</body>
+</html>

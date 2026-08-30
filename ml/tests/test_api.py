@@ -2,6 +2,7 @@ import shutil
 import tempfile
 from io import StringIO
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
 from django.test import override_settings
@@ -12,6 +13,7 @@ class MLApiTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_demo", "--orders", "3500", "--seed", "42", stdout=StringIO())
+        cls.user = get_user_model().objects.create_user("tester", password="x")
 
     def setUp(self):
         tmp = tempfile.mkdtemp()
@@ -20,6 +22,7 @@ class MLApiTests(APITestCase):
         self.addCleanup(ov.disable)
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         cache.clear()
+        self.client.force_authenticate(user=self.user)
 
     def test_endpoints_return_503_before_training(self):
         for url in ("/api/v1/ml/forecast/", "/api/v1/ml/segments/"):

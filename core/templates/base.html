@@ -27,7 +27,16 @@
         <a href="{{ u_reviews }}" {% if request.path == u_reviews %}class="active" aria-current="page"{% endif %}>Reviews</a>
         <a href="{{ u_insights }}" {% if request.path == u_insights %}class="active" aria-current="page"{% endif %}>Insights</a>
       </nav>
-      <div class="rail-footer">v{{ SHOPSIGHT_VERSION }}</div>
+      <div class="rail-footer">
+        {% if user.is_authenticated %}
+          <span class="rail-user">{{ user.get_username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="linkbtn">Log out</button>
+          </form>
+        {% endif %}
+        <span>v{{ SHOPSIGHT_VERSION }}</span>
+      </div>
     </aside>
 
     <main class="main">

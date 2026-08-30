@@ -1,6 +1,7 @@
 import datetime as dt
 from io import StringIO
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
 from django.db.models import Max
@@ -39,9 +40,15 @@ class ApiTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_demo", "--orders", "800", "--seed", "42", stdout=StringIO())
+        cls.user = get_user_model().objects.create_user("tester", password="x")
 
     def setUp(self):
         cache.clear()  # resets service cache and the anon throttle bucket
+        self.client.force_authenticate(user=self.user)
+
+    def test_endpoints_require_authentication(self):
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get("/api/v1/kpis/").status_code, 403)
 
     def test_every_endpoint_returns_200_with_the_envelope(self):
         for url in SNAPSHOTS:
