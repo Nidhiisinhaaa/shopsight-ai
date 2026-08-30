@@ -9,6 +9,21 @@ Built with Django 5, Django REST Framework, Django templates + vanilla JS +
 Chart.js, scikit-learn, and SQLite. No Docker, no Node build step, no external
 services — it runs on a fresh machine with the commands below.
 
+### Highlights
+
+- **6 dashboard pages** in a custom "Freight Manifest" design system, with a
+  sticky filter bar (date range / state / category) that refetches every chart
+  without a page reload.
+- **All aggregation in a testable service layer** (`analytics/services/`) —
+  views never touch the ORM. See `DOCS/ARCHITECTURE.md`.
+- **A documented REST API** at `/api/v1/` (browsable at `/api/docs/`), with
+  `?format=csv` on every endpoint.
+- **3 scikit-learn models** — revenue forecast, KMeans segments, delivery-delay
+  classifier — trained by one command and served over `/api/v1/ml/`.
+- **Server-side PDF report** (reportlab + matplotlib, no browser needed).
+- **Login-gated**, with a one-command demo user. No sign-up flow.
+- **92 tests, 96% coverage** on the service / API / ML code; CI config included.
+
 ---
 
 ## The pages
@@ -22,12 +37,17 @@ services — it runs on a fresh machine with the commands below.
 | Reviews | `/reviews/` | The delay-vs-review-score finding, score distribution |
 | Insights | `/insights/` | 30-day revenue forecast, KMeans segments, live delivery-delay risk scorer |
 
-<!-- SCREENSHOT: Overview  — screenshots/overview.png -->
-<!-- SCREENSHOT: Delivery  — screenshots/delivery.png -->
-<!-- SCREENSHOT: Customers — screenshots/customers.png -->
-<!-- SCREENSHOT: Sellers   — screenshots/sellers.png -->
-<!-- SCREENSHOT: Reviews   — screenshots/reviews.png -->
-<!-- SCREENSHOT: Insights  — screenshots/insights.png -->
+The app opens on a sign-in screen (see `create_demo_user` below).
+
+### Screenshots
+
+Drop PNGs into a `screenshots/` folder and these will render:
+
+| | |
+|---|---|
+| ![Overview](screenshots/overview.png) | ![Delivery](screenshots/delivery.png) |
+| ![Customers](screenshots/customers.png) | ![Sellers](screenshots/sellers.png) |
+| ![Reviews](screenshots/reviews.png) | ![Insights](screenshots/insights.png) |
 
 ---
 
@@ -140,9 +160,12 @@ aggregation. See `DOCS/ARCHITECTURE.md`.
 pytest
 ```
 
-`pytest-django` with a session-scoped fixture that seeds 2,000 orders once.
-Coverage on `services/`, the API, and `ml/` is reported at the end (>80%
-required). `python manage.py test` also works for the non-pytest subset.
+92 tests. `pytest-django` with a session-scoped fixture that seeds 2,000 orders
+once, and a smoke test that logs in as the demo user and walks every URL.
+Coverage on `services/`, the API, and `ml/` is printed at the end (**96%**; an
+80% floor is enforced). `python manage.py test` also runs the non-pytest subset
+(91 tests). `.github/workflows/ci.yml` runs migrations, a `--deploy` check, and
+`pytest` on every push.
 
 ---
 
@@ -155,7 +178,9 @@ required). `python manage.py test` also works for the non-pytest subset.
 | Dashboard loads but every chart says "No orders in this range" | **`seed_demo` was not run** (or the date filter is outside the data). Run `python manage.py seed_demo`, then widen the date range. |
 | `/insights/` panels show "Models not trained. Run: python manage.py train_models" (HTTP 503) | The ML artifacts are missing. Run `python manage.py train_models`. |
 | Login page loops / "CSRF verification failed" | You are hitting the site over a host not in `ALLOWED_HOSTS` (prod) — set it in `.env`. In dev, use `127.0.0.1:8000`. |
+| Login does nothing, or a page looks out of date | A stale `runserver` is still bound to port 8000. Stop it (`Ctrl+C`), or on Windows `taskkill /F /IM python.exe /T`, then start one fresh server in its own terminal. |
 | `/static/` 404 in production | Run `python manage.py collectstatic`. WhiteNoise serves the collected files; Nginx is optional. |
+| `pytest` fails with "coverage below 80%" but tests pass | You ran `pytest --co` (collect-only) or a single test file. Run plain `pytest` for the real number. |
 
 ---
 
